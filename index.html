@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYU AV Operations Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --nyu-purple: #57068c;
+      --nyu-purple-dark: #3d0466;
+      --nyu-purple-light: #efe6f5;
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --border: #e2e4ea;
+      --text-primary: #1a1d27;
+      --text-secondary: #6b7080;
+      --green: #1db954;
+      --green-bg: #edfaf2;
+      --red: #e5433d;
+      --red-bg: #fef2f2;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.05);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN ────────────────────────────────────── */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--nyu-purple-dark) 0%, var(--nyu-purple) 100%);
+    }
+
+    .login-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .login-logo-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--nyu-purple);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .login-logo-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .login-logo-text span {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      color: var(--text-primary);
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--nyu-purple);
+      box-shadow: 0 0 0 3px rgba(87,6,140,0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--nyu-purple);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background: var(--nyu-purple-dark); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .login-error {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--red-bg);
+      border: 1px solid #fca5a5;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--red);
+      display: none;
+    }
+
+    /* ── APP SHELL ────────────────────────────────── */
+    #app { display: none; min-height: 100vh; flex-direction: column; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-logo {
+      width: 30px;
+      height: 30px;
+      background: var(--nyu-purple);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: -0.5px;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-manager {
+      background: var(--nyu-purple-light);
+      color: var(--nyu-purple);
+    }
+
+    .badge-technician {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--nyu-purple-light);
+      color: var(--nyu-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .btn-logout {
+      padding: 6px 14px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-logout:hover { border-color: var(--nyu-purple); color: var(--nyu-purple); }
+
+    main { padding: 32px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+    .cards-row {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .cards-row .section-card {
+      flex: 1;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* ── LOADING STATE ────────────────────────────── */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--nyu-purple);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loading-overlay p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* ── SECTION CARDS ────────────────────────────── */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 20px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .section-icon.purple { background: var(--nyu-purple-light); }
+    .section-icon.blue   { background: #e8f0fe; }
+
+    .section-title h2 {
+      font-size: 16px;
+      font-weight: 650;
+      color: var(--text-primary);
+    }
+
+    .section-title .count {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding: 8px 12px 8px 34px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--bg);
+      outline: none;
+      width: 220px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--nyu-purple);
+      box-shadow: 0 0 0 3px rgba(87,6,140,0.1);
+      background: var(--surface);
+    }
+
+    /* ── TABLE ────────────────────────────────────── */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafbff; }
+
+    td {
+      padding: 13px 16px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .td-id {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .td-name { font-weight: 500; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-pill.on  { background: var(--green-bg); color: var(--green); }
+    .status-pill.off { background: var(--red-bg); color: var(--red); }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-pill.on  .status-dot { background: var(--green); }
+    .status-pill.off .status-dot { background: var(--red); }
+
+    /* ── POWER TOGGLE ─────────────────────────────── */
+    .btn-power {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+      position: relative;
+    }
+
+    .btn-power:hover { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(0,0,0,0.07); }
+    .btn-power:active { transform: scale(0.95); }
+    .btn-power:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-power.on {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .btn-power.off {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .btn-power svg { width: 16px; height: 16px; }
+
+    /* ── EMPTY / NO-RESULTS ───────────────────────── */
+    .empty-row td {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* ── SUCCESS POPUP ────────────────────────────── */
+    #popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 20, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    #popup-overlay.active { display: flex; }
+
+    .popup {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+      animation: popup-in 0.2s ease;
+    }
+
+    @keyframes popup-in {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .popup-check {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .popup-check svg { width: 26px; height: 26px; color: var(--green); }
+
+    .popup h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .popup-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .json-block {
+      background: #1a1d27;
+      color: #a9c7ff;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .json-key    { color: #7dd3fc; }
+    .json-string { color: #86efac; }
+    .json-number { color: #fca5a5; }
+    .json-bool   { color: #f9a8d4; }
+    .json-null   { color: #d1d5db; }
+
+    .btn-popup-close {
+      margin-top: 20px;
+      width: 100%;
+      padding: 11px;
+      background: var(--nyu-purple);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-popup-close:hover { background: var(--nyu-purple-dark); }
+
+    /* ── DATETIME FORMATTING ──────────────────────── */
+    .td-time { white-space: nowrap; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">NYU</div>
+      <div class="login-logo-text">
+        AV Operations
+        <span>Management System</span>
+      </div>
+    </div>
+    <h2 class="login-title">Sign in</h2>
+    <p class="login-subtitle">Enter your database credentials to continue.</p>
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="e.g. technician01" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <button class="btn-primary" id="login-btn">Sign in</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p id="loading-msg">Loading…</p>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <div class="header-logo">NYU</div>
+      <span class="header-title">AV Operations Dashboard</span>
+    </div>
+    <div class="header-right">
+      <span id="role-badge" class="badge"></span>
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar"></div>
+        <span id="user-label"></span>
+      </div>
+      <button class="btn-logout" id="logout-btn">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <h1 id="dashboard-greeting">Dashboard</h1>
+      <p id="dashboard-subtitle">Live view of AV equipment and staff schedules.</p>
+    </div>
+
+    <div class="cards-row">
+    <!-- EQUIPMENT TABLE -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="section-icon purple">📦</div>
+          <h2>AV Equipment Inventory</h2>
+          <span class="count" id="equip-count">0 items</span>
+        </div>
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" id="equip-search" type="search" placeholder="Search equipment…" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="equip-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th id="power-col-header" style="display:none">Power</th>
+            </tr>
+          </thead>
+          <tbody id="equip-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SHIFT SCHEDULE TABLE -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="section-icon blue">🗓️</div>
+          <h2>Staff Shift Schedules</h2>
+          <span class="count" id="shift-count">0 entries</span>
+        </div>
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" id="shift-search" type="search" placeholder="Search staff…" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="shift-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Start</th>
+              <th>End</th>
+            </tr>
+          </thead>
+          <tbody id="shift-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    </div><!-- end cards-row -->
+  </main>
+</div>
+
+<!-- SUCCESS POPUP -->
+<div id="popup-overlay">
+  <div class="popup">
+    <div class="popup-check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h3>Success!</h3>
+    <p class="popup-subtitle">The device power state has been toggled.</p>
+    <div class="json-block" id="popup-json"></div>
+    <button class="btn-popup-close" id="popup-close">Done</button>
+  </div>
+</div>
+
+<script>
+  const API = 'https://nyu-demo-backend-production.up.railway.app';
+
+  let creds = { username: '', password: '' };
+  let isManager = false;
+  let equipmentData = [];
+  let shiftData = [];
+
+  // ── HELPERS ──────────────────────────────────────
+
+  function showLoading(msg = 'Loading…') {
+    const el = document.getElementById('loading-overlay');
+    document.getElementById('loading-msg').textContent = msg;
+    el.style.display = 'flex';
+  }
+
+  function hideLoading() {
+    document.getElementById('loading-overlay').style.display = 'none';
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true
+    });
+  }
+
+  function shortId(id) {
+    return id ? id.slice(0, 8) + '…' : '—';
+  }
+
+  function syntaxHighlight(obj) {
+    const json = JSON.stringify(obj, null, 2);
+    return json.replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      match => {
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) return `<span class="json-key">${match}</span>`;
+          return `<span class="json-string">${match}</span>`;
+        }
+        if (/true|false/.test(match)) return `<span class="json-bool">${match}</span>`;
+        if (/null/.test(match))       return `<span class="json-null">${match}</span>`;
+        return `<span class="json-number">${match}</span>`;
+      }
+    );
+  }
+
+  function authHeaders() {
+    return {
+      'username': creds.username,
+      'password': creds.password,
+    };
+  }
+
+  // ── LOGIN ─────────────────────────────────────────
+
+  document.getElementById('login-btn').addEventListener('click', handleLogin);
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+
+  async function handleLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl    = document.getElementById('login-error');
+    const btn      = document.getElementById('login-btn');
+
+    errEl.style.display = 'none';
+
+    if (!username || !password) {
+      errEl.textContent = 'Please enter both username and password.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+
+    try {
+      const res = await fetch(`${API}/getrole`, {
+        headers: { username, password }
+      });
+
+      if (!res.ok) throw new Error('auth_fail');
+
+      const data = await res.json();
+
+      // FastAPI returns HTTPException as a value, not a status code — detect it
+      if (data && data.status_code === 403) throw new Error('auth_fail');
+
+      const roles = data.roles || [];
+
+      if (!roles.includes('manager') && !roles.includes('technician')) {
+        errEl.textContent = 'Invalid credentials or insufficient permissions.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+        return;
+      }
+
+      creds    = { username, password };
+      isManager = roles.includes('manager');
+      loadDashboard();
+
+    } catch (e) {
+      errEl.textContent = 'Invalid credentials. Please try again.';
+      errEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+    }
+  }
+
+  // ── DASHBOARD LOAD ────────────────────────────────
+
+  async function loadDashboard() {
+    showLoading('Fetching data…');
+
+    try {
+      const res  = await fetch(`${API}/getdata`, { headers: authHeaders() });
+      const data = await res.json();
+
+      console.log('[getdata response]', data);
+
+      if (data && data.status_code === 403) {
+        throw new Error(`Permission denied — the database user lacks SELECT on the tables. (detail: ${data.detail})`);
+      }
+
+      equipmentData = data.equipment   || [];
+      shiftData     = data.shift_schedules || [];
+
+      renderHeader();
+      renderEquipment(equipmentData);
+      renderShifts(shiftData);
+      attachSearch();
+
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+
+    } catch (e) {
+      showError('Failed to load dashboard data. Please try again.');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function showError(msg) {
+    hideLoading();
+    document.getElementById('login-error').textContent = msg;
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-btn').disabled = false;
+    document.getElementById('login-btn').textContent = 'Sign in';
+  }
+
+  function renderHeader() {
+    const initials  = creds.username.slice(0, 2).toUpperCase();
+    const badge     = document.getElementById('role-badge');
+    badge.textContent = isManager ? 'Manager' : 'Technician';
+    badge.className   = 'badge ' + (isManager ? 'badge-manager' : 'badge-technician');
+
+    document.getElementById('user-avatar').textContent = initials;
+    document.getElementById('user-label').textContent  = creds.username;
+    document.getElementById('dashboard-greeting').textContent = `Welcome, ${creds.username}`;
+    document.getElementById('dashboard-subtitle').textContent =
+      isManager
+        ? 'You have manager access. You can toggle device power states.'
+        : 'Live view of AV equipment and staff schedules.';
+
+    if (isManager) {
+      document.getElementById('power-col-header').style.display = '';
+    }
+  }
+
+  // ── EQUIPMENT TABLE ───────────────────────────────
+
+  function renderEquipment(items) {
+    const tbody = document.getElementById('equip-tbody');
+    document.getElementById('equip-count').textContent = `${items.length} item${items.length !== 1 ? 's' : ''}`;
+
+    if (!items.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="${isManager ? 4 : 3}">No equipment found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = items.map(item => `
+      <tr data-id="${item.id}">
+        <td class="td-id" title="${item.id}">${shortId(item.id)}</td>
+        <td class="td-name">${escHtml(item.name)}</td>
+        <td>
+          <span class="status-pill ${item.powered_on ? 'on' : 'off'}">
+            <span class="status-dot"></span>
+            ${item.powered_on ? 'On' : 'Off'}
+          </span>
+        </td>
+        ${isManager ? `
+        <td>
+          <button
+            class="btn-power ${item.powered_on ? 'on' : 'off'}"
+            data-id="${item.id}"
+            title="${item.powered_on ? 'Turn off' : 'Turn on'}"
+            aria-label="Toggle power for ${escHtml(item.name)}"
+          >
+            ${powerIcon()}
+          </button>
+        </td>` : ''}
+      </tr>
+    `).join('');
+
+    if (isManager) {
+      tbody.querySelectorAll('.btn-power').forEach(btn => {
+        btn.addEventListener('click', () => handleToggle(btn));
+      });
+    }
+  }
+
+  function powerIcon() {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/>
+      <line x1="12" y1="2" x2="12" y2="12"/>
+    </svg>`;
+  }
+
+  async function handleToggle(btn) {
+    const deviceId = btn.dataset.id;
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API}/toggle_power`, {
+        method: 'POST',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: deviceId })
+      });
+
+      const json = await res.json();
+
+      if (json && json.status_code === 403) throw new Error('forbidden');
+
+      // Flip state in local data
+      const item = equipmentData.find(e => e.id === deviceId);
+      if (item) item.powered_on = !item.powered_on;
+
+      // Re-render the row
+      const row = btn.closest('tr');
+      const statusCell = row.querySelector('.status-pill');
+      const newOn = item ? item.powered_on : !btn.classList.contains('on');
+
+      statusCell.className = `status-pill ${newOn ? 'on' : 'off'}`;
+      statusCell.innerHTML = `<span class="status-dot"></span>${newOn ? 'On' : 'Off'}`;
+
+      btn.className = `btn-power ${newOn ? 'on' : 'off'}`;
+      btn.title     = newOn ? 'Turn off' : 'Turn on';
+
+      showPopup(json);
+
+    } catch (e) {
+      alert('Failed to toggle device. Please try again.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ── SHIFT TABLE ───────────────────────────────────
+
+  function renderShifts(items) {
+    const tbody = document.getElementById('shift-tbody');
+    document.getElementById('shift-count').textContent = `${items.length} entr${items.length !== 1 ? 'ies' : 'y'}`;
+
+    if (!items.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No shift records found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = items.map(s => `
+      <tr>
+        <td class="td-id" title="${s.id}">${shortId(s.id)}</td>
+        <td class="td-name">${escHtml(s.name)}</td>
+        <td class="td-time">${formatDateTime(s.start_time)}</td>
+        <td class="td-time">${formatDateTime(s.end_time)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ── SEARCH ────────────────────────────────────────
+
+  function attachSearch() {
+    document.getElementById('equip-search').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      const filtered = equipmentData.filter(item =>
+        item.name.toLowerCase().includes(q) || item.id.toLowerCase().includes(q)
+      );
+      renderEquipment(filtered);
+    });
+
+    document.getElementById('shift-search').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      const filtered = shiftData.filter(s =>
+        s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)
+      );
+      renderShifts(filtered);
+    });
+  }
+
+  // ── POPUP ─────────────────────────────────────────
+
+  function showPopup(json) {
+    document.getElementById('popup-json').innerHTML = syntaxHighlight(json);
+    document.getElementById('popup-overlay').classList.add('active');
+  }
+
+  document.getElementById('popup-close').addEventListener('click', () => {
+    document.getElementById('popup-overlay').classList.remove('active');
+  });
+
+  document.getElementById('popup-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) {
+      document.getElementById('popup-overlay').classList.remove('active');
+    }
+  });
+
+  // ── LOGOUT ────────────────────────────────────────
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    creds = { username: '', password: '' };
+    isManager = false;
+    equipmentData = [];
+    shiftData = [];
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('login-btn').disabled = false;
+    document.getElementById('login-btn').textContent = 'Sign in';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('power-col-header').style.display = 'none';
+  });
+
+  // ── XSS SAFETY ────────────────────────────────────
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
